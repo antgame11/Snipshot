@@ -79,9 +79,15 @@ enum Resources {
            FileManager.default.fileExists(atPath: bundled.appendingPathComponent("Icons").path) {
             return bundled
         }
+        #if DEBUG
+        // Run straight from the source tree. Left out of releases, which would otherwise carry the
+        // path of whoever built them.
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Resources")
+        #else
+        return Bundle.main.bundleURL
+        #endif
     }()
 }
 

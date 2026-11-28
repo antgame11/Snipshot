@@ -11,6 +11,9 @@ CONTENTS="$APP/Contents"
 rm -rf "$APP"
 mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources"
 cp "$BIN" "$CONTENTS/MacOS/Snipshot"
+# Debug symbols name the folders the app was built in, so they are removed. Signed again below.
+codesign --remove-signature "$CONTENTS/MacOS/Snipshot"
+strip -S "$CONTENTS/MacOS/Snipshot"
 cp -R Resources/Icons "$CONTENTS/Resources/Icons"
 cp Resources/CaptureSound.wav Resources/TaskCompletedSound.wav Resources/ErrorSound.wav Resources/ActionCompletedSound.wav Resources/AppMark.png Resources/MenuBarIcon.png Resources/Assets.car LICENSE.txt "$CONTENTS/Resources/"
 
