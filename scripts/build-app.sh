@@ -43,8 +43,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
     <!-- The app's own gray accent, used while the Mac's is Multicolor. -->
     <key>NSAccentColorName</key><string>AccentColor</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>16.0</string>
-    <key>CFBundleVersion</key><string>16</string>
+    <key>CFBundleShortVersionString</key><string>0.17</string>
+    <key>CFBundleVersion</key><string>17</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>Snipshot records the microphone when you turn on microphone recording.</string>

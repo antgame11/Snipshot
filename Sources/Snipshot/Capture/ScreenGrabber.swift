@@ -73,16 +73,33 @@ enum ScreenGrabber {
         for display in content.displays {
             let filter = SCContentFilter(display: display, excludingWindows: [])
             let scale = CGFloat(filter.pointPixelScale)
-            let configuration = SCStreamConfiguration()
-            configuration.width = Int((display.frame.width * scale).rounded())
-            configuration.height = Int((display.frame.height * scale).rounded())
-            configuration.showsCursor = showCursor
-            configuration.captureResolution = .best
-            let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
+            let image = try await picture(filter, width: Int((display.frame.width * scale).rounded()),
+                                          height: Int((display.frame.height * scale).rounded()), showCursor: showCursor)
             shots.append(DisplayShot(displayID: display.displayID, frame: display.frame, scale: scale, image: image))
         }
         if shots.isEmpty { throw CaptureError.noDisplay }
         return shots
+    }
+
+    /// One display's picture with the windows' shadows, which the older call leaves out.
+    private static func picture(_ filter: SCContentFilter, width: Int, height: Int, showCursor: Bool) async throws -> CGImage {
+        if #available(macOS 26.0, *) {
+            let configuration = SCScreenshotConfiguration()
+            configuration.width = width
+            configuration.height = height
+            configuration.showsCursor = showCursor
+            configuration.ignoreShadows = false
+            configuration.dynamicRange = .sdr
+            let output = try await SCScreenshotManager.captureScreenshot(contentFilter: filter, configuration: configuration)
+            guard let image = output.sdrImage else { throw CaptureError.noDisplay }
+            return image
+        }
+        let configuration = SCStreamConfiguration()
+        configuration.width = width
+        configuration.height = height
+        configuration.showsCursor = showCursor
+        configuration.captureResolution = .best
+        return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
     }
 
     /// The window's own picture, unobscured and with transparent corners.

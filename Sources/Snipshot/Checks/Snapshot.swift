@@ -1438,7 +1438,7 @@ enum Snapshot {
               && model.uploads.b2UploadPath == "ShareX/mine" && model.uploads.dropbox.accessToken == "token"
               && model.app.renamedFromShareX && model.problems.isEmpty,
               "old default names are replaced and everything else is kept")
-        check(AppInfo.title == "Snipshot 16.0", "the title shows the name and version")
+        check(AppInfo.title == "Snipshot 0.17", "the title shows the name and version")
     }
 
     // MARK: Saving settings
