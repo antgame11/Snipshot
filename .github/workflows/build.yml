@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Liquid Glass needs the macOS 26 SDK or newer.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show the toolchain
+        run: swift --version
+      - name: Build the app
+        run: ./scripts/build-app.sh
+      - name: Run the tests
+        run: ./scripts/test.sh
+      - name: Pack the app
+        # A zip made by ditto keeps the app's permissions and signature.
+        run: ditto -c -k --keepParent dist/Snipshot.app dist/Snipshot.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Snipshot
+          path: dist/Snipshot.zip

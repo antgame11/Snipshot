@@ -1,0 +1,12 @@
+# Build products
+.build/
+.swiftpm/
+dist/
+*.xcodeproj/
+xcuserdata/
+
+# Pictures written by the interface checks
+snapshots/
+
+# macOS
+.DS_Store
