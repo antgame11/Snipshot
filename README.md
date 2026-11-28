@@ -27,7 +27,7 @@ Snipshot is unofficial. The ShareX team did not make it and does not endorse or 
   destinations, custom uploaders (`.sxcu`) and watch folders.
 - **Library:** thumbnails or a list in the main window, History, Image history and Stats.
 - **A Mac app:** menu bar menu, global hotkeys, a glass notification after each capture, light and
-  dark appearance.
+  dark appearance. Closing the windows leaves it in the menu bar, out of the Dock.
 
 Most upload destinations need your own account or API keys; none are included. Uploading is tested
 against stand-in servers, not the live services.

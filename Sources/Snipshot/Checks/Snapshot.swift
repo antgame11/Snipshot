@@ -86,6 +86,7 @@ enum Snapshot {
             interaction(app)
             historyWindows(app)
             notifications()
+            dockIcon()
             region()
             drawingTools()
             regionShapes()
@@ -581,6 +582,25 @@ enum Snapshot {
               "hotkey settings stay with their hotkey")
         app.model.hotkeys = HotkeysConfig()
         withExtendedLifetime((pages, own)) {}
+    }
+
+    /// Which windows keep the app in the Dock.
+    private static func dockIcon() {
+        let frame = NSRect(x: 0, y: 0, width: 200, height: 100)
+        let window = NSWindow(contentRect: frame, styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+        let panel = NSPanel(contentRect: frame, styleMask: [.titled, .utilityWindow], backing: .buffered, defer: false)
+        let bare = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        for item in [window, panel, bare] { item.isReleasedWhenClosed = false }
+        check(!AppDelegate.hasDockWindow([window, panel, bare]), "closed windows do not keep the Dock icon")
+        panel.orderFrontRegardless()
+        bare.orderFrontRegardless()
+        check(panel.isVisible && !AppDelegate.hasDockWindow([panel, bare]), "nor do floating panels and bare windows")
+        window.orderFrontRegardless()
+        check(window.isVisible && AppDelegate.hasDockWindow([panel, window]), "an open window does")
+        window.orderOut(nil)
+        check(!AppDelegate.hasDockWindow([window, panel]), "until it is closed")
+        panel.orderOut(nil)
+        bare.orderOut(nil)
     }
 
     private static func notifications() {
@@ -1418,7 +1438,7 @@ enum Snapshot {
               && model.uploads.b2UploadPath == "ShareX/mine" && model.uploads.dropbox.accessToken == "token"
               && model.app.renamedFromShareX && model.problems.isEmpty,
               "old default names are replaced and everything else is kept")
-        check(AppInfo.title == "Snipshot 15.0", "the title shows the name and version")
+        check(AppInfo.title == "Snipshot 16.0", "the title shows the name and version")
     }
 
     // MARK: Saving settings

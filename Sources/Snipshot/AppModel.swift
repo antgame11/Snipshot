@@ -6,7 +6,7 @@ import SnipshotCore
 enum AppInfo {
     static let name = "Snipshot"
     /// Raised by one with each new build handed out.
-    static let version = "15.0"
+    static let version = "16.0"
     static let title = "\(name) \(version)"
     /// The ShareX release this is based on.
     static let upstreamVersion = "22.5.0"

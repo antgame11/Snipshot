@@ -92,8 +92,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated { self?.appliedAppearance = "" }
         }
         let problems = model.problems + [history.problem].compactMap { $0 }
+        watchWindows()
         if !(model.app.silentRun && model.app.showTray) || !problems.isEmpty { main.show() }
         if !problems.isEmpty { main.showToast(problems.joined(separator: " ")) }
+        // Started with its window hidden, the app has no place in the Dock.
+        updateDockIcon(afterClosing: true)
         DebugLog.write("Snipshot \(AppInfo.version) started")
         let waiting = pendingFiles
         pendingFiles = []
@@ -112,6 +115,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for url in urls where url.pathExtension.lowercased() == "sxcu" {
             showCustomUploaders()
             customPage?.importFile(url)
+        }
+    }
+
+    // MARK: Dock
+
+    /// Whether a window is one the Dock icon stands for. Panels that float over other apps, such
+    /// as the capture overlay, notifications and the recorder's bars, do not count.
+    static func isDockWindow(_ window: NSWindow) -> Bool {
+        !(window is NSPanel) && window.styleMask.contains(.titled)
+    }
+
+    /// Whether any such window is on screen or minimized.
+    static func hasDockWindow(_ windows: [NSWindow]) -> Bool {
+        windows.contains { isDockWindow($0) && ($0.isVisible || $0.isMiniaturized) }
+    }
+
+    /// Keeps the Dock icon while a window is open, and leaves only the menu bar icon once all are
+    /// closed. Without a menu bar icon the Dock icon always stays, as the way back to the app.
+    /// Only closing may take the icon away: a window hidden for a capture is coming back.
+    func updateDockIcon(afterClosing: Bool = false) {
+        // A hidden app's windows are not visible, but they are still open.
+        guard !isSnapshot, !NSApp.isHidden else { return }
+        let wanted = !model.app.showTray || Self.hasDockWindow(NSApp.windows)
+        if wanted, NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
+            // The menu bar follows only an app activated after it is back in the Dock.
+            NSApp.activate(ignoringOtherApps: true)
+        } else if !wanted, afterClosing, NSApp.activationPolicy() != .accessory {
+            let wasActive = NSApp.isActive
+            NSApp.setActivationPolicy(.accessory)
+            // Gives the keyboard back to the app behind.
+            if wasActive { NSApp.deactivate() }
+        }
+    }
+
+    private func watchWindows() {
+        // Showing a window brings the icon back. An app out of the Dock may not get key windows,
+        // so a window coming on screen counts too.
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.didChangeOcclusionStateNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { self?.updateDockIcon() } }
+            }
+        }
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated {
+                guard let window = note.object as? NSWindow, Self.isDockWindow(window) else { return }
+                // On the next turn of the run loop, when the window has gone.
+                RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { self?.updateDockIcon(afterClosing: true) } }
+            }
         }
     }
 
@@ -171,6 +223,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         registerHotkeys()
         guard main != nil else { return }
+        updateDockIcon()
         main.applyAppearance()
         main.applyWindowLevel()
         historyChanged()

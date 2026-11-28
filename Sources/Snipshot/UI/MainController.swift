@@ -401,7 +401,12 @@ final class MainController: NSObject, NSWindowDelegate, ItemsHost {
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         NativeMenu.shared.close()
         saveFrame()
-        if settings.showTray { window.orderOut(nil) } else { NSApp.terminate(nil) }
+        if settings.showTray {
+            window.orderOut(nil)
+            app.updateDockIcon(afterClosing: true)
+        } else {
+            NSApp.terminate(nil)
+        }
         return false
     }
 

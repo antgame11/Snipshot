@@ -231,7 +231,7 @@ public enum URLText {
 
 /// Builds and sends requests with ShareX's body formats.
 public struct HTTPClient {
-    public static let userAgent = "Snipshot/15.0"
+    public static let userAgent = "Snipshot/16.0"
     public let transport: HTTPTransport
     public var progress: (@Sendable (Double) -> Void)?
 
